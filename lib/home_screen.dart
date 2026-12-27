@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:music_player/playlist_screen.dart';
 
 final playlists = [
   {"name": "indie", "count": 5},
@@ -39,7 +40,12 @@ class HomeScreen extends StatelessWidget {
             title: Text("${playlist['name']}"),
             trailing: Icon(Icons.chevron_right),
             onTap: () {
-              debugPrint("Playlist \"${playlist['name']}\": Screen opened");
+              // debugPrint("Playlist \"${playlist['name']}\": Screen opened");
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (context) => PlaylistScreen(playlist: playlist),
+                ),
+              );
             },
             onLongPress: () {
               debugPrint("Playlist \"${playlist['name']}\": Long pressed");
