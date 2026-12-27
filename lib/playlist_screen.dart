@@ -1,23 +1,98 @@
 import 'package:material_ui/material_ui.dart';
 
+enum _GroupBy { none, album, artist, albumArtist, folder }
+
+class _SongSection {
+  final String groupName;
+  final List<Map<String, dynamic>> songs;
+
+  _SongSection(this.groupName, this.songs);
+}
+
 class PlaylistScreen extends StatefulWidget {
   final Map<String, dynamic> playlist;
   final Future<void> Function()? onSave;
 
-  const PlaylistScreen({
-    super.key,
-    required this.playlist,
-    this.onSave,
-  });
+  const PlaylistScreen({super.key, required this.playlist, this.onSave});
 
   @override
   State<PlaylistScreen> createState() => _PlaylistScreenState();
 }
 
 class _PlaylistScreenState extends State<PlaylistScreen> {
+  _GroupBy _groupMode = _GroupBy.none;
+
+  List<_SongSection> _buildSections() {
+    switch (_groupMode) {
+      case _GroupBy.none:
+        final songs = (widget.playlist['songs'] as List<dynamic>)
+            .cast<Map<String, dynamic>>();
+        return [_SongSection('', songs)];
+      case _GroupBy.album:
+        return _groupSongs(
+          (song) => song['album'] as String? ?? 'Unknown Album',
+        );
+      case _GroupBy.artist:
+        return _groupSongs(
+          (song) => song['artist'] as String? ?? 'Unknown Artist',
+        );
+      case _GroupBy.albumArtist:
+        return _groupSongs(
+          (song) =>
+              (song['album_artist'] ?? song['artist']) as String? ??
+              'Unknown Artist',
+        );
+      case _GroupBy.folder:
+        return _groupSongs(
+          (song) => song['folder'] as String? ?? 'Unknown Folder',
+        );
+    }
+  }
+
+  List<_SongSection> _groupSongs(String Function(Map<String, dynamic>) keyOf) {
+    final songs = widget.playlist['songs'] as List<dynamic>;
+    final Map<String, List<Map<String, dynamic>>> groups = {};
+    for (final song in songs) {
+      final s = song as Map<String, dynamic>;
+      final key = keyOf(s);
+      groups.putIfAbsent(key, () => []).add(s);
+    }
+    return groups.entries.map((e) => _SongSection(e.key, e.value)).toList();
+  }
+
+  Widget _buildSongTile(Map<String, dynamic> song) {
+    return ListTile(
+      leading: CircleAvatar(child: Text("${song['album_art']}")),
+      title: Text("${song['name']}"),
+      subtitle: Text("${song['artist']} • ${song['album']}"),
+      trailing: IconButton(
+        onPressed: () => _openSongMenu(song),
+        icon: const Icon(Icons.more_vert),
+      ),
+      onTap: () {
+        debugPrint("Playing: ${song['name']} by ${song['artist']}");
+      },
+      onLongPress: () {
+        debugPrint("Song \"${song['name']}\": Long pressed");
+      },
+    );
+  }
+
+  Widget _buildSectionHeader(String name) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Text(
+        name,
+        style: Theme.of(context).textTheme.titleMedium
+            ?.copyWith(fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final songs = widget.playlist['songs'] as List<dynamic>;
+    final sections = _buildSections();
+    final hasSongs = sections.any((s) => s.songs.isNotEmpty);
 
     return Scaffold(
       appBar: AppBar(
@@ -26,46 +101,52 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              debugPrint("Playlist \"${widget.playlist['name']}\": Add new songs");
+              debugPrint(
+                "Playlist \"${widget.playlist['name']}\": Add new songs",
+              );
             },
             icon: const Icon(Icons.add),
           ),
-          IconButton(
-            onPressed: () {
-              debugPrint("Playlist \"${widget.playlist['name']}\": Settings");
-            },
-            icon: const Icon(Icons.settings),
+          PopupMenuButton<_GroupBy>(
+            initialValue: _groupMode,
+            onSelected: (value) => setState(() => _groupMode = value),
+            itemBuilder: (context) => [
+              const PopupMenuItem(value: _GroupBy.none, child: Text('None')),
+              const PopupMenuItem(value: _GroupBy.album, child: Text('Album')),
+              const PopupMenuItem(
+                value: _GroupBy.artist,
+                child: Text('Artist'),
+              ),
+              const PopupMenuItem(
+                value: _GroupBy.albumArtist,
+                child: Text('Album Artist'),
+              ),
+              const PopupMenuItem(
+                value: _GroupBy.folder,
+                child: Text('Folder'),
+              ),
+            ],
           ),
         ],
       ),
-      body: songs.isEmpty
+      body: !hasSongs
           ? const Center(child: Text("No songs in this playlist yet"))
-          : ListView.builder(
-              itemCount: songs.length,
-              itemBuilder: (context, index) {
-                final song = songs[index] as Map<String, dynamic>;
-                return ListTile(
-                  leading: CircleAvatar(child: Text("${song['album_art']}")),
-                  title: Text("${song['name']}"),
-                  subtitle: Text("${song['artist']} • ${song['album']}"),
-                  trailing: IconButton(
-                    onPressed: () => _openSongMenu(song, index),
-                    icon: const Icon(Icons.more_vert),
+          : CustomScrollView(
+              slivers: [
+                for (final section in sections)
+                  SliverList(
+                    delegate: SliverChildListDelegate([
+                      if (section.groupName.isNotEmpty)
+                        _buildSectionHeader(section.groupName),
+                      ...section.songs.map(_buildSongTile),
+                    ]),
                   ),
-                  onTap: () {
-                    debugPrint("Playing: ${song['name']} by ${song['artist']}");
-                  },
-                  onLongPress: () {
-                    debugPrint("Song \"${song['name']}\": Long pressed");
-                  },
-                );
-              },
+              ],
             ),
     );
   }
 
-  /// Opens the menu dialog for a song.
-  void _openSongMenu(Map<String, dynamic> song, int index) {
+  void _openSongMenu(Map<String, dynamic> song) {
     showDialog(
       context: context,
       builder: (context) {
@@ -87,7 +168,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
                 title: const Text("Remove from playlist"),
                 onTap: () {
                   Navigator.pop(context);
-                  _removeFromPlaylist(index);
+                  _removeFromPlaylist(song);
                 },
               ),
               ListTile(
@@ -105,21 +186,16 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     );
   }
 
-  /// Opens a dialog to edit the song's name, artist, and album.
   void _editSongMetadata(Map<String, dynamic> song) {
     showDialog(
       context: context,
-      builder: (context) => _EditSongDialog(
-        song: song,
-        onSaved: _onSongChanged,
-      ),
+      builder: (context) =>
+          _EditSongDialog(song: song, onSaved: _onSongChanged),
     );
   }
 
-  /// Removes the song at [index] from the playlist (in memory + JSON).
-  void _removeFromPlaylist(int index) {
-    final songs = widget.playlist['songs'] as List<dynamic>;
-    final songName = "${songs[index]['name']}";
+  void _removeFromPlaylist(Map<String, dynamic> song) {
+    final songName = "${song['name']}";
 
     showDialog(
       context: context,
@@ -135,7 +211,9 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
             FilledButton(
               onPressed: () {
                 setState(() {
-                  songs.removeAt(index);
+                  widget.playlist['songs'].removeWhere(
+                    (s) => identical(s, song),
+                  );
                 });
                 Navigator.pop(context);
                 _onSongChanged();
@@ -148,12 +226,10 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     );
   }
 
-  /// "Delete from device" — just a debug print for now (no real audio/files).
   void _deleteFromDevice(Map<String, dynamic> song) {
     debugPrint("Delete from device: ${song['name']} by ${song['artist']}");
   }
 
-  /// Rebuilds the UI and persists changes to the JSON file.
   void _onSongChanged() {
     setState(() {});
     if (widget.onSave != null) {
@@ -162,15 +238,11 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
   }
 }
 
-/// Dialog for editing a song's metadata.
 class _EditSongDialog extends StatefulWidget {
   final Map<String, dynamic> song;
   final VoidCallback onSaved;
 
-  const _EditSongDialog({
-    required this.song,
-    required this.onSaved,
-  });
+  const _EditSongDialog({required this.song, required this.onSaved});
 
   @override
   State<_EditSongDialog> createState() => _EditSongDialogState();
