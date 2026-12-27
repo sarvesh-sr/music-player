@@ -107,6 +107,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (context) => PlaylistScreen(
                     playlist: playlist,
                     onSave: _savePlaylists,
+                    onDeletePlaylist: () async {
+                      _playlists.removeWhere((p) => identical(p, playlist));
+                      await _savePlaylists();
+                    },
                   ),
                 ),
               );
