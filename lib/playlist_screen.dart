@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 class PlaylistScreen extends StatelessWidget {
-  final Map<String, Object> playlist;
+  final Map<String, dynamic> playlist;
 
   const new({super.key, required this.playlist});
 

@@ -1,0 +1,149 @@
+[
+  {
+    "id": 1,
+    "name": "indie",
+    "count": 5,
+    "songs": [
+      {
+        "name": "indie_song_1",
+        "artist": "indie_artist_1",
+        "album": "indie_album_1",
+        "folder": "Music/Indie/2024",
+        "album_art": "IA1"
+      },
+      {
+        "name": "indie_song_2",
+        "artist": "indie_artist_1",
+        "album": "indie_album_1",
+        "folder": "Music/Indie/2024",
+        "album_art": "IA1"
+      },
+      {
+        "name": "indie_song_3",
+        "artist": "indie_artist_1",
+        "album": "indie_album_2",
+        "folder": "Music/Indie/2025",
+        "album_art": "IA2"
+      },
+      {
+        "name": "indie_song_4",
+        "artist": "indie_artist_2",
+        "album": "indie_album_3",
+        "folder": "Music/Indie/2025",
+        "album_art": "IA3"
+      },
+      {
+        "name": "indie_song_5",
+        "artist": "indie_artist_2",
+        "album": "indie_album_3",
+        "folder": "Music/Downloads",
+        "album_art": "IA3"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "rock",
+    "count": 6,
+    "songs": [
+      {
+        "name": "rock_song_1",
+        "artist": "rock_artist_1",
+        "album": "rock_album_1",
+        "folder": "Music/Rock/Classics",
+        "album_art": "RA1"
+      },
+      {
+        "name": "rock_song_2",
+        "artist": "rock_artist_1",
+        "album": "rock_album_1",
+        "folder": "Music/Rock/Classics",
+        "album_art": "RA1"
+      },
+      {
+        "name": "rock_song_3",
+        "artist": "rock_artist_2",
+        "album": "rock_album_2",
+        "folder": "Music/Rock/Classics",
+        "album_art": "RA2"
+      },
+      {
+        "name": "rock_song_4",
+        "artist": "rock_artist_2",
+        "album": "rock_album_2",
+        "folder": "Music/Rock/Modern",
+        "album_art": "RA2"
+      },
+      {
+        "name": "rock_song_5",
+        "artist": "rock_artist_3",
+        "album": "rock_album_3",
+        "folder": "Music/Rock/Modern",
+        "album_art": "RA3"
+      },
+      {
+        "name": "rock_song_6",
+        "artist": "rock_artist_3",
+        "album": "rock_album_4",
+        "folder": "Music/Downloads",
+        "album_art": "RA4"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "jazz",
+    "count": 7,
+    "songs": [
+      {
+        "name": "jazz_song_1",
+        "artist": "jazz_artist_1",
+        "album": "jazz_album_1",
+        "folder": "Music/Jazz/Evening",
+        "album_art": "JA1"
+      },
+      {
+        "name": "jazz_song_2",
+        "artist": "jazz_artist_1",
+        "album": "jazz_album_1",
+        "folder": "Music/Jazz/Evening",
+        "album_art": "JA1"
+      },
+      {
+        "name": "jazz_song_3",
+        "artist": "jazz_artist_1",
+        "album": "jazz_album_1",
+        "folder": "Music/Jazz/Evening",
+        "album_art": "JA1"
+      },
+      {
+        "name": "jazz_song_4",
+        "artist": "jazz_artist_2",
+        "album": "jazz_album_2",
+        "folder": "Music/Jazz/Live",
+        "album_art": "JA2"
+      },
+      {
+        "name": "jazz_song_5",
+        "artist": "jazz_artist_2",
+        "album": "jazz_album_2",
+        "folder": "Music/Jazz/Live",
+        "album_art": "JA2"
+      },
+      {
+        "name": "jazz_song_6",
+        "artist": "jazz_artist_3",
+        "album": "jazz_album_3",
+        "folder": "Music/Jazz/Live",
+        "album_art": "JA3"
+      },
+      {
+        "name": "jazz_song_7",
+        "artist": "jazz_artist_3",
+        "album": "jazz_album_4",
+        "folder": "Music/Downloads",
+        "album_art": "JA4"
+      }
+    ]
+  }
+]
