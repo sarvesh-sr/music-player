@@ -104,7 +104,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (context) => PlaylistScreen(playlist: playlist),
+                  builder: (context) => PlaylistScreen(
+                    playlist: playlist,
+                    onSave: _savePlaylists,
+                  ),
                 ),
               );
             },
